@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmoTrack – Create Account</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1a1f3f, #0c1230 70%);
+      min-height: 100vh;
+      color: #dfe6ff;
+      overflow-x: hidden;
+    }
+
+    /* ===========================
+       HEADER - GLASS STYLE
+    =========================== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 5%;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .logo, .back-btn {
+      color: #e3e6ff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .logo {
+      font-size: 2rem;
+      text-shadow: 0 0 12px #7aa4ff;
+    }
+
+    .back-btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background: rgba(255,255,255,0.18);
+    }
+
+    /* ===========================
+       LAYOUT
+    =========================== */
+    .main-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 120px);
+      padding: 2rem 5%;
+      gap: 3rem;
+    }
+
+    .welcome-section {
+      max-width: 480px;
+      animation: fadeUp 1s ease-out;
+    }
+
+    .welcome-section h1 {
+      font-size: 3.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff, #bcd2ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.2rem;
+      text-shadow: 0 0 18px rgba(180,200,255,0.3);
+    }
+
+    .welcome-section p {
+      font-size: 1.15rem;
+      opacity: 0.95;
+      line-height: 1.6;
+    }
+
+    /* ===========================
+       REGISTER CARD - 3D DEPTH
+    =========================== */
+    .register-container {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      padding: 3rem 2.4rem;
+      width: 420px;
+      color: #fff;
+      box-shadow:
+        0 10px 40px rgba(0,0,0,0.4),
+        inset 0 0 20px rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      animation: fadeUp 1.1s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(18px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    .register-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .register-header h2 {
+      font-size: 2rem;
+      color: #dfe6ff;
+      text-shadow: 0 0 10px rgba(120,150,255,0.3);
+    }
+
+    .register-header p {
+      color: #aeb8ff;
+      margin-top: 6px;
+    }
+
+    /* ===========================
+       FORM INPUTS - FUTURE STYLE
+    =========================== */
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #cdd5ff;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      transition: 0.3s;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #5f8dff;
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 0 10px rgba(100,150,255,0.35);
+      outline: none;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 1rem;
+    }
+
+    /* ===========================
+       SUBMIT BUTTON
+    =========================== */
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #4b7cff, #6b8dff);
+      box-shadow: 0 6px 20px rgba(90,120,255,0.4);
+      transition: 0.25s ease-out;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(90,120,255,0.6);
+    }
+
+    /* ===========================
+       DIVIDER + SIGN IN LINK
+    =========================== */
+    .divider {
+      text-align: center;
+      margin: 2rem 0;
+      color: #aab3ff;
+      position: relative;
+    }
+
+    .divider::before {
+      content: "";
+      position: absolute;
+      left:0; right:0;
+      top: 50%;
+      height: 1px;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .divider span {
+      padding: 0 1rem;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .signin-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 1rem;
+      color: #c3cbff;
+    }
+
+    .signin-link a {
+      color: #5f8dff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* ===========================
+       ERROR MESSAGE
+    =========================== */
+    .error-message {
+      background-color: rgba(255,0,0,0.15);
+      color: #ff8a8a;
+      padding: 1rem;
+      border-radius: 10px;
+      border-left: 3px solid #ff4b4b;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    @media(max-width:1024px){
+      .main-container { flex-direction: column; text-align:center; }
+      .welcome-section { max-width: 90%; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <a href="index.html" class="logo">EmoTrack</a>
+    <a href="login.html" class="back-btn">← Back to Sign In</a>
+  </header>
+
+  <div class="main-container">
+    
+    <!-- Welcome Left -->
+    <div class="welcome-section">
+      <h1>Join EmoTrack!</h1>
+      <p>Start your journey to better emotional wellness. Let AI help you understand your emotions better.</p>
+    </div>
+
+    <!-- Registration Card -->
+    <div class="register-container">
+      <div class="register-header">
+        <h2>Create Your Account</h2>
+        <p>Fill your details to begin</p>
+      </div>
+
+      <form id="registerForm">
+        <div id="error-box" class="error-message"></div>
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="fullName" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="age" min="13" required />
+          </div>
+
+          <div class="form-group">
+            <label>Country</label>
+            <select id="country" required>
+              <option value="">Select</option>
+              <option value="IN">India</option>
+              <option value="US">USA</option>
+              <option value="UK">UK</option>
+              <option value="CA">Canada</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" required />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" minlength="8" required />
+        </div>
+
+        <button class="btn" type="submit">Create My Account</button>
+      </form>
+
+      <div class="divider"><span>OR</span></div>
+      <div id="google-signup-btn"></div>
+
+      <div class="signin-link">
+        Already have an account? <a href="login.html">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  
+<script>
+  const API_BASE = "http://127.0.0.1:5000/api";
+
+  const errorBox = document.getElementById("error-box");
+  const registerForm = document.getElementById("registerForm");
+
+  const showError = msg => {
+    errorBox.textContent = "⚠️ " + msg;
+    errorBox.style.display = "block";
+  };
+
+  const hideError = () => { errorBox.style.display = "none"; };
+
+  registerForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    hideError();
+
+    const formData = {
+      fullName: fullName.value,
+      age: Number(age.value),
+      country: country.value,
+      email: email.value,
+      password: password.value
+    };
+
+    if (formData.password.length < 8)
+      return showError("Password must be at least 8 characters long.");
+
+    try {
+      const res = await fetch(`${API_BASE}/register`, {
+        method: "POST",
+        headers: { "Content-Type":"application/json" },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userName", data.userName);
+        window.location.assign("home.html");
+      } else showError(data.error || "Registration failed.");
+    }
+    catch {
+      showError("Unable to connect to server.");
+    }
+  });
+
+  /* GOOGLE AUTH */
+  window.onload = function () {
+    google.accounts.id.initialize({
+      client_id: "549572094418-9nn50a7p3qlktv5euua7jifonn130go7.apps.googleusercontent.com",
+      callback: async (response) => {
+        try{
+          const res = await fetch(`${API_BASE}/google-auth`, {
+            method:"POST",
+            headers:{ "Content-Type":"application/json" },
+            body: JSON.stringify({ token: response.credential })
+          });
+          const data = await res.json();
+          if(res.ok){
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("userName", data.userName);
+            window.location.assign("home.html");
+          } else {
+            showError("Google Sign-Up Failed");
+          }
+        } catch {
+          showError("Server Connection Error");
+        }
+      }
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById("google-signup-btn"),
+      { theme:"outline", size:"large", shape:"pill", width:350 }
+    );
+  };
+</script>
+
+</body>
+</html>

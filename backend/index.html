@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmoTrack</title>
+
+    <style>
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #1a1f3f, #0c1230 70%);
+            color: #e4e7ff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* -----------------------------------
+           NAVBAR UPDATED (Futuristic Glass)
+        ----------------------------------- */
+        .navbar {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #80a8ff;
+            cursor: pointer;
+            text-decoration: none;
+            text-shadow: 0 0 10px #5f8dff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #c9d2ff;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #80a8ff;
+            text-shadow: 0 0 10px #80a8ff;
+        }
+
+        .btn {
+            background: #4b7cff;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* -----------------------------------
+             PAGE STRUCTURE
+        ----------------------------------- */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding-top: 90px;
+        }
+        .page.active { display: block; }
+
+        /* -----------------------------------
+             HOME / HERO SECTION UPDATED
+        ----------------------------------- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #1b1f38, #232949);
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(120,150,255,0.4);
+            animation: fadeUp 1s ease-out;
+        }
+
+        .hero-text p {
+            color: #c9d2ff;
+            margin-bottom: 2rem;
+            animation: fadeUp 1.2s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform: translateY(15px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        /* -----------------------------------
+             PHONE MOCKUP WITH 3D DEPTH
+        ----------------------------------- */
+        .phone-mockup {
+            width: 260px;
+            height: 520px;
+            background: #121527;
+            border-radius: 28px;
+            padding: 14px;
+            margin-left: auto;
+            box-shadow:
+                0 8px 20px rgba(0,0,0,0.5),
+                inset 0 0 20px rgba(255,255,255,0.05);
+            transform: perspective(900px) translateZ(0);
+            transition: 0.4s ease;
+        }
+
+        .phone-mockup:hover {
+            transform: perspective(900px) translateZ(20px);
+        }
+
+        .phone-screen {
+            background: #f9fafc;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1f2937;
+            padding: 2rem;
+        }
+
+        /* EMOTION COLORS MATCHING SCANNER UI */
+        .happy    { background: linear-gradient(135deg,#3dd9ff,#83eeff); }
+        .sad      { background: linear-gradient(135deg,#7d5bff,#a78bff); }
+        .angry    { background: linear-gradient(135deg,#ff4b4b,#ff7d7d); }
+        .neutral  { background: linear-gradient(135deg,#9ea2b8,#c7c9d6); }
+        .disgust  { background: linear-gradient(135deg,#6dff5b,#9bff87); }
+        .fear     { background: linear-gradient(135deg,#2ed8c2,#70f1e4); }
+        .surprise { background: linear-gradient(135deg,#ffd43d,#ffe88a); }
+        .contempt { background: linear-gradient(135deg,#ff58c6,#ff8ddc); }
+
+        .mood-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            font-size: 2.2rem;
+            box-shadow:0 0 20px rgba(0,0,0,0.2);
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        /* -----------------------------------
+             FEATURES / ABOUT / CONTACT SAME
+             (COLOR + FONT UPDATED FOR THEME)
+        ----------------------------------- */
+        .features-page,
+        .about-page,
+        .contact-page {
+            background:#15192b;
+            color:#e4e7ff;
+            padding: 6rem 0;
+        }
+
+        .section-title {
+            text-align:center;
+            font-size:2.4rem;
+            color:#b8c4ff;
+            margin-bottom:3rem;
+            text-shadow:0 0 12px rgba(120,150,255,0.3);
+        }
+
+        .feature-card {
+            background:#1c2138;
+            padding:2.5rem;
+            border-radius:16px;
+            box-shadow:0 8px 18px rgba(0,0,0,0.3);
+            transition:0.3s;
+        }
+
+        .feature-card:hover {
+            transform:translateY(-10px);
+        }
+
+        .feature-title { color:#cbd4ff; }
+
+        /* FORM */
+        .contact-form {
+            background:#1c2138;
+            padding:3rem;
+            border-radius:16px;
+            box-shadow:0 8px 18px rgba(0,0,0,0.3);
+        }
+
+        input, textarea {
+            background:#0f1224;
+            color:#e4e7ff;
+            border:2px solid #2a2f48;
+        }
+        input:focus, textarea:focus {
+            border-color:#4b7cff;
+        }
+
+        /* Responsive */
+        @media(max-width:768px){
+            .nav-links { display:none; }
+            .hero-content { grid-template-columns:1fr; text-align:center; }
+            .phone-mockup { margin:auto; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav class="navbar">
+    <div class="container">
+        <div class="nav-content">
+            <a class="logo">EmoTrack</a>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('home',event)" class="active">Home</a></li>
+                <li><a href="#" onclick="showPage('features',event)">Features</a></li>
+                <li><a href="#" onclick="showPage('about',event)">About</a></li>
+                <li><a href="#" onclick="showPage('contact',event)">Contact</a></li>
+            </ul>
+
+            <a href="/backend/register.html" class="btn">Get Started</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+
+                <!-- LEFT TEXT -->
+                <div class="hero-text">
+                    <h1>Your Emotion Companion</h1>
+                    <p>Track and understand your emotions through AI-powered analysis.</p>
+
+                    <a href="/register.html" class="btn">Start Free</a>
+                </div>
+
+                <!-- RIGHT: 3D PHONE + EMOTION COLOR -->
+                <div>
+                    <div class="phone-mockup">
+                        <div class="phone-screen">
+                            <div class="mood-circle happy">😊</div>
+                            <h3 style="color:#2d3748;">Happy</h3>
+                            <p style="color:#4a5568;">92% Confidence</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- FEATURES -->
+<div id="features" class="page">
+    <section class="features-page">
+        <div class="container">
+            <h2 class="section-title">Powerful Features</h2>
+        </div>
+    </section>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="page">
+    <section class="about-page">
+        <div class="container">
+            <h2 class="section-title">About</h2>
+        </div>
+    </section>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="page">
+    <section class="contact-page">
+        <div class="container">
+            <h2 class="section-title">Contact</h2>
+        </div>
+    </section>
+</div>
+
+<script>
+    function showPage(id, e){
+        if(e) e.preventDefault();
+
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+
+        document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+        e.target.classList.add('active');
+
+        window.scrollTo(0,0);
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmoTrack – Sign In</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1a1f3f, #0c1230 70%);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:#dfe6ff;
+      overflow:hidden;
+    }
+
+    /* ============================
+       LOGIN CARD – 3D GLASS
+    ============================ */
+    .login-container {
+      width: 400px;
+      padding: 3rem 2.5rem;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow:
+        0 10px 40px rgba(0,0,0,0.4),
+        inset 0 0 20px rgba(255,255,255,0.05);
+      animation: fadeUp 1s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .login-container h2 {
+      font-size:2rem;
+      text-align:center;
+      margin-bottom:0.4rem;
+      color:#e7eaff;
+      text-shadow:0 0 10px rgba(140,160,255,0.3);
+    }
+
+    .login-container p {
+      text-align:center;
+      color:#aab6ff;
+      margin-bottom:2rem;
+    }
+
+    /* ============================
+       FORM INPUTS – FUTURISTIC
+    ============================ */
+    .form-group {
+      margin-bottom:1.4rem;
+    }
+
+    .form-group label {
+      font-weight:600;
+      margin-bottom:0.5rem;
+      display:block;
+      color:#cfd6ff;
+    }
+
+    .form-group input {
+      width:100%;
+      padding:0.9rem 1rem;
+      border-radius:14px;
+      background: rgba(255,255,255,0.05);
+      border:2px solid rgba(255,255,255,0.15);
+      color:white;
+      font-size:1rem;
+      transition:0.25s;
+    }
+
+    .form-group input:focus {
+      border-color:#5f8dff;
+      background:rgba(255,255,255,0.12);
+      box-shadow:0 0 10px rgba(100,150,255,0.35);
+      outline:none;
+    }
+
+    /* ============================
+       BUTTON – NEON
+    ============================ */
+    .btn {
+      width:100%;
+      padding:1rem;
+      margin-top:0.5rem;
+      border:none;
+      border-radius:12px;
+      background: linear-gradient(135deg, #4b7cff, #6b8dff);
+      color:white;
+      font-size:1.1rem;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.25s ease-out;
+      box-shadow:0 8px 20px rgba(90,120,255,0.4);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow:0 12px 30px rgba(90,120,255,0.6);
+    }
+
+    /* ============================
+       DIVIDER
+    ============================ */
+    .divider {
+      margin:2rem 0;
+      text-align:center;
+      color:#aab6ff;
+      position:relative;
+    }
+
+    .divider::before {
+      content:"";
+      position:absolute;
+      left:0; right:0;
+      top:50%;
+      height:1px;
+      background:rgba(255,255,255,0.15);
+    }
+
+    .divider span {
+      background:rgba(255,255,255,0.08);
+      padding:0 1rem;
+      position:relative;
+      z-index:1;
+    }
+
+    /* ============================
+       SIGNUP LINK
+    ============================ */
+    .signup-link {
+      text-align:center;
+      color:#c9d2ff;
+      margin-top:1.5rem;
+      font-size:1rem;
+    }
+
+    .signup-link a {
+      color:#6e90ff;
+      font-weight:700;
+      text-decoration:none;
+    }
+
+    /* ============================
+       ERROR MESSAGE
+    ============================ */
+    .error-message {
+      background:rgba(255,0,0,0.15);
+      color:#ff9494;
+      padding:1rem;
+      border-radius:12px;
+      font-weight:600;
+      text-align:center;
+      margin-bottom:1rem;
+      border-left:3px solid #ff4b4b;
+      display:none;
+    }
+
+    #google-btn {
+      margin-top:1.5rem;
+      display:flex;
+      justify-content:center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-container">
+    <h2>Welcome Back</h2>
+    <p>Sign in to continue your journey</p>
+
+    <div id="error-box" class="error-message"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" required />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" required />
+      </div>
+
+      <button class="btn" type="submit">Sign In</button>
+    </form>
+
+    <div class="divider"><span>OR</span></div>
+    <div id="google-btn"></div>
+
+    <div class="signup-link">
+      Don't have an account?
+      <a href="register.html">Create one</a>
+    </div>
+  </div>
+
+
+  <script>
+    const errorBox = document.getElementById("error-box");
+
+    function showError(msg){
+      errorBox.textContent = "⚠️ " + msg;
+      errorBox.style.display = "block";
+    }
+    function hideError(){
+      errorBox.style.display = "none";
+    }
+
+    /* =======================
+       EMAIL + PASSWORD LOGIN
+    ========================*/
+    document.getElementById("loginForm").addEventListener("submit", async(e)=>{
+      e.preventDefault();
+      hideError();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if(!email || !password){
+        showError("Please fill all fields.");
+        return;
+      }
+
+      try{
+        const res = await fetch("http://127.0.0.1:5000/api/login", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body:JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if(res.ok){
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userName", data.userName || "Friend");
+          window.location.href = "home.html";
+        } else {
+          showError(data.error || "Invalid credentials.");
+        }
+      }
+      catch{
+        showError("Server connection failed.");
+      }
+    });
+
+    /* =======================
+       GOOGLE LOGIN
+    ========================*/
+    async function handleCredentialResponse(response){
+      try{
+        const res = await fetch("http://127.0.0.1:5000/api/google-auth", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body:JSON.stringify({ token: response.credential })
+        });
+
+        const data = await res.json();
+
+        if(res.ok){
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userName", data.userName || "Friend");
+          window.location.href = "home.html";
+        }
+        else showError("Google Sign-In failed.");
+      }
+      catch{
+        showError("Server error during Google login.");
+      }
+    }
+
+    window.onload = function(){
+      google.accounts.id.initialize({
+        client_id:"549572094418-9nn50a7p3qlktv5euua7jifonn130go7.apps.googleusercontent.com",
+        callback:handleCredentialResponse
+      });
+
+      google.accounts.id.renderButton(
+        document.getElementById("google-btn"),
+        { theme:"outline", size:"large", shape:"pill" }
+      );
+    };
+  </script>
+
+</body>
+</html>

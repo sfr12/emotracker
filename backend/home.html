@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EmoTrack – 3D Scanner + Emotion Colors</title>
+
+<style>
+/* ------------------------------
+   GLOBAL
+------------------------------ */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #0f1224;
+  color: #e4e7ff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  padding-bottom:30px;
+}
+
+/* ------------------------------
+   HEADER
+------------------------------ */
+header {
+  width:100%;
+  padding:18px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.logo {
+  font-size:1.5rem;
+  font-weight:700;
+  color:#80a8ff;
+}
+
+/* ------------------------------
+   MAIN CARD
+------------------------------ */
+main {
+  width:100%;
+  max-width:740px;
+  margin-top:40px;
+  padding:0 20px;
+}
+
+.card {
+  background:#14182f;
+  padding:24px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 6px 18px rgba(0,0,0,0.3);
+}
+
+/* ------------------------------
+   CAMERA WRAPPER WITH 3D DEPTH
+------------------------------ */
+.camera-wrapper {
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  border-radius:20px;
+  padding:6px;
+  background:#1c2140;
+  transition:0.4s ease;
+
+  /* 3D effect */
+  box-shadow:
+    0 8px 18px rgba(0,0,0,0.4),
+    inset 0 0 6px rgba(255,255,255,0.06),
+    inset 0 0 22px rgba(0,0,0,0.6);
+}
+
+.camera-wrapper:hover {
+  transform: perspective(900px) translateZ(12px);
+}
+
+/* VIDEO */
+video {
+  width:100%;
+  height:310px;
+  object-fit:cover;
+  border-radius:16px;
+  box-shadow:
+    inset 0 0 20px rgba(0,0,0,0.6),
+    0 0 8px rgba(100,130,255,0.4);
+}
+
+/* ------------------------------
+   EMOTION COLORS
+------------------------------ */
+.happy    { --emoColor:#3dd9ff; }
+.sad      { --emoColor:#7d5bff; }
+.angry    { --emoColor:#ff4b4b; }
+.neutral  { --emoColor:#9ea2b8; }
+.surprise { --emoColor:#ffd43d; }
+.fear     { --emoColor:#2ed8c2; }
+.disgust  { --emoColor:#6dff5b; }
+.contempt { --emoColor:#ff58c6; }
+
+/* active glow */
+.emotion-active {
+  box-shadow:0 0 18px var(--emoColor), inset 0 0 14px var(--emoColor) !important;
+  border-color:var(--emoColor) !important;
+}
+
+/* ------------------------------
+   STATUS + RESULT
+------------------------------ */
+#status {
+  margin-top:12px;
+  text-align:center;
+  font-size:0.95rem;
+  color:#b8c3ff;
+  min-height:20px;
+}
+
+#resultBox {
+  margin-top:20px;
+  display:none;
+  padding:20px;
+  border-radius:16px;
+  background:#171b33;
+  border:2px solid transparent;
+  transition:0.3s;
+}
+
+#mood {
+  font-size:1.8rem;
+  font-weight:700;
+  color:var(--emoColor);
+  text-shadow:0 0 14px var(--emoColor);
+}
+
+#confidence {
+  margin-top:6px;
+  opacity:0.9;
+}
+
+iframe.spotify {
+  width:100%;
+  height:80px;
+  margin-top:12px;
+  border-radius:10px;
+  border:0;
+}
+
+/* ------------------------------
+   BUTTONS
+------------------------------ */
+.controls {
+  margin-top:18px;
+  display:flex;
+  justify-content:center;
+  gap:14px;
+}
+
+button {
+  padding:12px 24px;
+  border:none;
+  border-radius:12px;
+  font-weight:600;
+  cursor:pointer;
+  color:white;
+  background:#567dff;
+  transition:0.25s;
+}
+
+button:hover { background:#365cff; }
+button.secondary { background:#3a3f5d; }
+button.secondary:hover { background:#4a5070; }
+button:disabled { opacity:0.5; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🎭 EmoTrack</div>
+  <span>Hello, <strong id="userName">Friend</strong></span>
+</header>
+
+<main>
+  <div class="card">
+
+    <!-- CAMERA BOX -->
+    <div id="cameraBox" class="camera-wrapper">
+      <video id="cameraFeed" autoplay playsinline muted></video>
+    </div>
+
+    <div class="controls">
+      <button id="startCameraBtn">Start Camera</button>
+      <button id="captureBtn" style="display:none;">Scan Face</button>
+      <button id="stopCameraBtn" class="secondary" style="display:none;">Stop</button>
+    </div>
+
+    <div id="status"></div>
+
+    <div id="resultBox">
+      <div id="mood">—</div>
+      <div id="confidence">—</div>
+      <iframe id="spotifyEmbed" allow="encrypted-media"></iframe>
+    </div>
+
+  </div>
+</main>
+
+<script>
+/* ------------------------------
+   CONFIG
+------------------------------ */
+const API_ENDPOINT = "http://127.0.0.1:5000/api/analyze-face";
+
+const PLAYLISTS = {
+  happy:"37i9dQZF1DXdPec7aLTmlC",
+  sad:"37i9dQZF1DWWxPM4nWdhyI",
+  angry:"37i9dQZF1DX70RN3TfWWJh",
+  neutral:"37i9dQZF1DX4WYpdgoIcn6",
+  fear:"37i9dQZF1DX7e8S94aU4Q9",
+  surprise:"37i9dQZF1DX2rahUQFguRj",
+  contempt:"37i9dQZF1DX0b1hHYQtJjp",
+  disgust:"37i9dQZF1DX3oM43CtKnRV"
+};
+
+/* ------------------------------
+   DOM
+------------------------------ */
+const video=document.getElementById("cameraFeed");
+const cameraBox=document.getElementById("cameraBox");
+const startBtn=document.getElementById("startCameraBtn");
+const captureBtn=document.getElementById("captureBtn");
+const stopBtn=document.getElementById("stopCameraBtn");
+const statusEl=document.getElementById("status");
+const resultBox=document.getElementById("resultBox");
+const moodEl=document.getElementById("mood");
+const confidenceEl=document.getElementById("confidence");
+const spotifyEmbed=document.getElementById("spotifyEmbed");
+
+let stream=null;
+
+/* ------------------------------
+   START CAMERA
+------------------------------ */
+async function startCamera(){
+  statusEl.textContent="Starting camera...";
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    video.srcObject=stream;
+    startBtn.style.display="none";
+    captureBtn.style.display="inline-block";
+    stopBtn.style.display="inline-block";
+    statusEl.textContent="Camera active.";
+  }catch{
+    statusEl.textContent="Camera access denied.";
+  }
+}
+
+/* ------------------------------
+   STOP CAMERA
+------------------------------ */
+function stopCamera(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  video.srcObject=null;
+
+  cameraBox.className="camera-wrapper";
+  resultBox.className="";
+  resultBox.style.display="none";
+
+  startBtn.style.display="inline-block";
+  captureBtn.style.display="none";
+  stopBtn.style.display="none";
+  statusEl.textContent="Camera stopped.";
+}
+
+/* ------------------------------
+   CAPTURE
+------------------------------ */
+function captureFrame(){
+  const c=document.createElement("canvas");
+  c.width=video.videoWidth||640;
+  c.height=video.videoHeight||480;
+  c.getContext("2d").drawImage(video,0,0);
+  return c.toDataURL("image/png");
+}
+
+/* ------------------------------
+   ANALYZE
+------------------------------ */
+async function analyzeEmotion(){
+  resultBox.style.display="none";
+  captureBtn.disabled=true;
+  captureBtn.textContent="Scanning...";
+  statusEl.textContent="Analyzing...";
+
+  try{
+    const img=captureFrame();
+    const res=await fetch(API_ENDPOINT,{
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ image:img })
+    });
+
+    const data=await res.json();
+    if(!res.ok) throw new Error();
+
+    const mood=(data.dominant_emotion||"neutral").toLowerCase();
+    let conf=data.confidence||0;
+    if(conf<=1) conf*=100;
+
+    /* APPLY EMOTION COLORS */
+    cameraBox.className=`camera-wrapper emotion-active ${mood}`;
+    resultBox.className=`emotion-active ${mood}`;
+    resultBox.style.display="block";
+
+    /* SET TEXT */
+    moodEl.textContent=mood;
+    confidenceEl.textContent=conf.toFixed(2)+"%";
+    spotifyEmbed.src=`https://open.spotify.com/embed/playlist/${PLAYLISTS[mood]}`;
+
+    statusEl.textContent="Emotion detected.";
+  }catch{
+    statusEl.textContent="Scan failed.";
+  }
+
+  captureBtn.disabled=false;
+  captureBtn.textContent="Scan Face";
+}
+
+/* ------------------------------
+   EVENTS
+------------------------------ */
+startBtn.addEventListener("click", startCamera);
+stopBtn.addEventListener("click", stopCamera);
+captureBtn.addEventListener("click", analyzeEmotion);
+</script>
+
+</body>
+</html>

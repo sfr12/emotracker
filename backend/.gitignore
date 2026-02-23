@@ -1,0 +1,7 @@
+.env
+*.keras
+*.h5
+*.pt
+*.pth
+*.ckpt
+venv/

@@ -1,0 +1,11 @@
+flask
+flask-cors
+tensorflow==2.15.0
+opencv-python-headless
+numpy
+fer
+mtcnn
+pymongo
+dnspython
+google-auth
+werkzeug
